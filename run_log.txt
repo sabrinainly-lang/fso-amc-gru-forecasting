@@ -1,0 +1,245 @@
+==================================================
+EXP 1: CHANNEL PHYSICS & GOODNESS-OF-FIT VALIDATION
+==================================================
+Refractive Index Structure Cn2 : 5e-14
+Rytov Variance (sigma_R2)      : 0.9955
+Derived Gamma-Gamma Params     : alpha = 8.1682, beta = 9.3996
+Empirical Mean (Target 1.0)    : 1.0080
+Empirical Var (Target 0.2418): 0.2519
+K-S Statistic                  : 0.0689
+Descriptive P-Value (Copula)   : 0.0001
+
+==================================================
+EXP 2: IRRADIANCE TEMPORAL AUTOCORRELATION (ACF) SWEEP
+==================================================
+Latent Rho = 0.900 -> Irradiance ACF at Lag 1: 0.8894 | Lag 10: 0.3101
+Latent Rho = 0.950 -> Irradiance ACF at Lag 1: 0.9440 | Lag 10: 0.5675
+Latent Rho = 0.985 -> Irradiance ACF at Lag 1: 0.9835 | Lag 10: 0.8486
+Latent Rho = 0.995 -> Irradiance ACF at Lag 1: 0.9945 | Lag 10: 0.9457
+
+==================================================
+EXP 3, 4 & 5: DETERMINISTIC 30-SEED FORECASTING & GENERALIZATION
+==================================================
+Exp 3 (Delta=10 across 30 Seeds Deterministic):
+  Persistence RMSE : 0.2652 +/- 0.0210
+  GRU RMSE           : 0.2600 +/- 0.0224
+  Paired t-test    : t = -4.333, p-value = 0.0002
+  Statistical Verdict: GRU Superior
+
+Exp 4: 30-Seed Horizon Sweep (Rigorous Classification):
+  Delta =  1 | Pers RMSE: 0.0869 +/- 0.0052 | GRU RMSE: 0.1037 +/- 0.0108 | p-val: 0.0000 | Verdict: Persistence Superior
+  Delta =  5 | Pers RMSE: 0.1909 +/- 0.0134 | GRU RMSE: 0.1954 +/- 0.0162 | p-val: 0.0007 | Verdict: Persistence Superior
+  Delta = 10 | Pers RMSE: 0.2652 +/- 0.0210 | GRU RMSE: 0.2608 +/- 0.0227 | p-val: 0.0018 | Verdict: GRU Superior
+  Delta = 20 | Pers RMSE: 0.3630 +/- 0.0332 | GRU RMSE: 0.3406 +/- 0.0322 | p-val: 0.0000 | Verdict: GRU Superior
+  Delta = 50 | Pers RMSE: 0.5172 +/- 0.0573 | GRU RMSE: 0.4392 +/- 0.0457 | p-val: 0.0000 | Verdict: GRU Superior
+
+Exp 5: Zero-Shot Cross-Turbulence Generalization (Using Delta=10 Model):
+  Unseen Severe Turbulence (Cn2 = 2e-13):
+  Persistence RMSE : 0.3104
+  Zero-Shot GRU RMSE: 0.3018
+  Error Reduction   : 2.79%
+
+==================================================
+EXP 4b: STRENGTH OF THE LEARNED BASELINE (AR(16), known-model E[I|I_t], longer-trained GRU)
+==================================================
+  Delta= 1 | Pers 0.0869 | GRU(5ep) 0.1037 | AR(16) 0.0866 (p vs Pers 0.0000) | Oracle-CM 0.0874 (p vs Pers 0.4044) | p(GRU5 vs AR) 0.0000 | GRU(30ep) 0.0871 (p vs Pers 0.3870)
+  Delta= 5 | Pers 0.1909 | GRU(5ep) 0.1954 | AR(16) 0.1875 (p vs Pers 0.0000) | Oracle-CM 0.1873 (p vs Pers 0.0000) | p(GRU5 vs AR) 0.0000 | GRU(30ep) 0.1878 (p vs Pers 0.0000)
+  Delta=10 | Pers 0.2652 | GRU(5ep) 0.2608 | AR(16) 0.2559 (p vs Pers 0.0000) | Oracle-CM 0.2550 (p vs Pers 0.0000) | p(GRU5 vs AR) 0.0000
+  Delta=20 | Pers 0.3630 | GRU(5ep) 0.3406 | AR(16) 0.3380 (p vs Pers 0.0000) | Oracle-CM 0.3360 (p vs Pers 0.0000) | p(GRU5 vs AR) 0.0238
+  Delta=50 | Pers 0.5172 | GRU(5ep) 0.4392 | AR(16) 0.4403 (p vs Pers 0.0000) | Oracle-CM 0.4369 (p vs Pers 0.0000) | p(GRU5 vs AR) 0.1748
+
+==================================================
+EXP 6: CLOSED-LOOP AMC, MATCHED OPERATING POINTS & BIAS ANALYSIS (Delta=10, Baseline Horizon)
+==================================================
+Unipolar IM/DD M-PAM thresholds for BER<=1e-3 (electrical SNR, dB): M=2: 9.80, M=4: 19.10, M=8: 26.23, M=16: 32.64 | mean SNR gamma_bar = 30.0 dB
+Equivalent irradiance thresholds I_th = 10^((th-gamma_bar)/20): M=2: 0.098, M=4: 0.285, M=8: 0.648, M=16: 1.356
+
+Same-run forecasting RMSE (predictions that drive the AMC decisions, Delta=10, mean +/- SD over 30 seeds):
+  Persistence : 0.2652 +/- 0.0210
+  GRU         : 0.2600 +/- 0.0224 | paired p vs Persistence = 0.0002
+  GRU-log     : 0.2578 +/- 0.0218 | paired p vs Persistence = 0.0000
+  GRU-Q20     : 0.3375 +/- 0.0292 | paired p vs Persistence = 0.0000
+  AR(16)      : 0.2559 +/- 0.0199 | paired p vs Persistence = 0.0000
+  Oracle-CM   : 0.2550 +/- 0.0201 | paired p vs Persistence = 0.0000
+
+Negative raw GRU predictions (clipped to 0 before SNR/AMC): 0 of 112410 (0.0000%)
+
+Guardband = 0.0 dB (30-Seed Deterministic), mean +/- SD:
+  Persistence  eff 2.446 +/- 0.101 | outage  13.39% +/- 0.92%
+  GRU          eff 2.440 +/- 0.116 | outage  16.01% +/- 2.12% | p(eff)=0.1518 p(out)=0.0000
+  GRU-log      eff 2.473 +/- 0.108 | outage  13.67% +/- 1.49% | p(eff)=0.0000 p(out)=0.1911
+  GRU-Q20      eff 2.504 +/- 0.105 | outage   4.12% +/- 0.98% | p(eff)=0.0000 p(out)=0.0000
+  AR(16)       eff 2.441 +/- 0.116 | outage  16.23% +/- 1.80% | p(eff)=0.2101 p(out)=0.0000
+  Oracle-CM    eff 2.449 +/- 0.113 | outage  15.38% +/- 1.31% | p(eff)=0.4113 p(out)=0.0000
+
+Guardband = 1.5 dB (30-Seed Deterministic), mean +/- SD:
+  Persistence  eff 2.502 +/- 0.106 | outage   5.43% +/- 0.66%
+  GRU          eff 2.525 +/- 0.107 | outage   6.78% +/- 1.60% | p(eff)=0.0000 p(out)=0.0000
+  GRU-log      eff 2.524 +/- 0.106 | outage   5.41% +/- 1.00% | p(eff)=0.0000 p(out)=0.8585
+  GRU-Q20      eff 2.364 +/- 0.100 | outage   1.21% +/- 0.54% | p(eff)=0.0000 p(out)=0.0000
+  AR(16)       eff 2.531 +/- 0.108 | outage   6.81% +/- 1.53% | p(eff)=0.0000 p(out)=0.0000
+  Oracle-CM    eff 2.530 +/- 0.107 | outage   6.17% +/- 0.91% | p(eff)=0.0000 p(out)=0.0000
+
+--- Matched-operating-point analysis (Delta=10; guardband swept in 0.1 dB steps; per-seed linear interpolation) ---
+(a) Outage at the SAME spectral efficiency as Persistence run at guardband g_ref (conservative branch g >= efficiency-maximising g; mean over seeds; paired p vs Persistence):
+  g_ref=2.0 dB: eff=2.483 | Pers out=  3.78% | GRU   3.47% (p=0.030, n=30) | GRU-log   3.17% (p=0.000, n=30) | GRU-Q20   3.25% (p=0.000, n=30) | AR(16)   3.34% (p=0.006, n=30) | Oracle-CM   3.07% (p=0.000, n=30)
+  g_ref=3.0 dB: eff=2.402 | Pers out=  1.73% | GRU   1.69% (p=0.603, n=30) | GRU-log   1.60% (p=0.041, n=30) | GRU-Q20   1.57% (p=0.015, n=30) | AR(16)   1.66% (p=0.366, n=30) | Oracle-CM   1.52% (p=0.002, n=30)
+(b) Spectral efficiency of each forecaster at the SAME outage as Persistence at guardband g_ref:
+  g_ref=0.0 dB: out= 13.39% | Pers eff=2.446 | GRU 2.477 (p=0.000, n=30) | GRU-log 2.476 (p=0.000, n=30) | GRU-Q20 2.470 (p=0.000, n=30) | AR(16) 2.480 (p=0.000, n=30) | Oracle-CM 2.477 (p=0.000, n=30)
+  g_ref=1.0 dB: out=  7.55% | Pers eff=2.503 | GRU 2.526 (p=0.000, n=30) | GRU-log 2.529 (p=0.000, n=30) | GRU-Q20 2.524 (p=0.000, n=30) | AR(16) 2.528 (p=0.000, n=30) | Oracle-CM 2.530 (p=0.000, n=30)
+  g_ref=1.5 dB: out=  5.43% | Pers eff=2.502 | GRU 2.518 (p=0.000, n=30) | GRU-log 2.525 (p=0.000, n=30) | GRU-Q20 2.520 (p=0.000, n=30) | AR(16) 2.523 (p=0.000, n=30) | Oracle-CM 2.526 (p=0.000, n=30)
+  g_ref=2.0 dB: out=  3.78% | Pers eff=2.483 | GRU 2.493 (p=0.008, n=30) | GRU-log 2.501 (p=0.000, n=30) | GRU-Q20 2.498 (p=0.000, n=30) | AR(16) 2.498 (p=0.000, n=30) | Oracle-CM 2.503 (p=0.000, n=30)
+  g_ref=3.0 dB: out=  1.73% | Pers eff=2.402 | GRU 2.410 (p=0.797, n=29) | GRU-log 2.411 (p=0.058, n=30) | GRU-Q20 2.412 (p=0.034, n=30) | AR(16) 2.407 (p=0.315, n=30) | Oracle-CM 2.416 (p=0.003, n=30)
+(c) Forecaster-specific guardband: smallest guardband meeting a target outage, and the resulting efficiency:
+  target outage <= 10.0%: | Persistence: g=0.53 dB, eff=2.487 | GRU: g=0.87 dB, eff=2.512 (p=0.000, n=30) | GRU-log: g=0.55 dB, eff=2.514 (p=0.000, n=30) | GRU-Q20: g=-1.34 dB, eff=2.509 (p=0.000, n=30) | AR(16): g=0.88 dB, eff=2.516 (p=0.000, n=30) | Oracle-CM: g=0.78 dB, eff=2.516 (p=0.000, n=30)
+  target outage <=  5.0%: | Persistence: g=1.63 dB, eff=2.498 | GRU: g=1.94 dB, eff=2.512 (p=0.000, n=30) | GRU-log: g=1.61 dB, eff=2.519 (p=0.000, n=30) | GRU-Q20: g=-0.27 dB, eff=2.514 (p=0.000, n=30) | AR(16): g=1.96 dB, eff=2.516 (p=0.000, n=30) | Oracle-CM: g=1.84 dB, eff=2.521 (p=0.000, n=30)
+  target outage <=  2.0%: | Persistence: g=2.79 dB, eff=2.425 | GRU: g=3.08 dB, eff=2.430 (p=0.376, n=29) | GRU-log: g=2.76 dB, eff=2.438 (p=0.005, n=29) | GRU-Q20: g=0.86 dB, eff=2.439 (p=0.007, n=29) | AR(16): g=3.09 dB, eff=2.436 (p=0.049, n=29) | Oracle-CM: g=2.97 dB, eff=2.442 (p=0.000, n=29)
+
+--- Conditional forecast bias (pooled over 30 seeds, Delta=10); bias = 10log10(pred/true) in dB; P(over) = P(pred > true) ---
+  [conditioned on TRUE future irradiance I(t+Delta)]
+   bin (dB)  share% | Persistence |         GRU |     GRU-log |     GRU-Q20 |      AR(16) |   Oracle-CM
+       < -9    0.1 |  +0.73/ 67% |  +4.08/100% |  +2.81/100% |  +1.89/100% |  +4.27/100% |  +3.78/100%
+     -9..-6    1.2 |  +0.85/ 75% |  +2.47/100% |  +1.89/ 95% |  +0.85/ 80% |  +2.59/100% |  +1.87/ 95%
+     -6..-3   13.0 |  +0.46/ 65% |  +1.23/ 90% |  +0.95/ 82% |  -0.05/ 48% |  +1.29/ 92% |  +1.05/ 84%
+      -3..0   45.1 |  +0.09/ 54% |  +0.34/ 63% |  +0.21/ 58% |  -0.76/ 23% |  +0.35/ 64% |  +0.34/ 64%
+       0..3   36.7 |  -0.23/ 41% |  -0.33/ 36% |  -0.43/ 32% |  -1.33/  8% |  -0.33/ 36% |  -0.31/ 36%
+        > 3    3.9 |  -0.63/ 25% |  -1.07/  9% |  -1.15/  9% |  -1.99/  0% |  -0.95/ 15% |  -1.00/ 12%
+   (cell = mean dB bias / P(over-prediction))
+
+  [conditioned on CURRENT irradiance I(t)]
+   bin (dB)  share% | Persistence |         GRU |     GRU-log |     GRU-Q20 |      AR(16) |   Oracle-CM
+       < -9    0.1 |  -0.92/ 29% |  +2.83/ 97% |  +1.41/ 74% |  +0.52/ 63% |  +3.04/ 98% |  +2.65/ 83%
+     -9..-6    1.2 |  -0.82/ 27% |  +1.12/ 77% |  +0.41/ 60% |  -0.59/ 33% |  +1.26/ 80% |  +0.30/ 57%
+     -6..-3   13.0 |  -0.45/ 35% |  +0.42/ 62% |  +0.11/ 53% |  -0.89/ 23% |  +0.49/ 65% |  +0.20/ 56%
+      -3..0   45.1 |  -0.09/ 46% |  +0.15/ 54% |  +0.03/ 50% |  -0.95/ 20% |  +0.17/ 55% |  +0.17/ 55%
+       0..3   36.7 |  +0.24/ 58% |  +0.12/ 53% |  +0.02/ 50% |  -0.88/ 20% |  +0.11/ 53% |  +0.13/ 54%
+        > 3    3.9 |  +0.60/ 74% |  +0.07/ 54% |  -0.01/ 50% |  -0.83/ 19% |  +0.23/ 60% |  +0.15/ 57%
+   (cell = mean dB bias / P(over-prediction))
+
+Dispersion of forecasts relative to the truth, std(pred)/std(true): Persistence: 1.000, GRU: 0.836, GRU-log: 0.829, GRU-Q20: 0.693, AR(16): 0.851, Oracle-CM: 0.854
+Zero-guardband outage rate (%) by true-irradiance bin (pooled):
+   bin (dB) | Persistence |         GRU |     GRU-log |     GRU-Q20 |      AR(16) |   Oracle-CM
+       < -9 |        63.5 |        71.4 |        62.7 |        56.3 |        78.6 |        61.9
+     -9..-6 |        36.7 |        88.8 |        69.4 |        30.9 |        92.3 |        66.1
+     -6..-3 |        14.4 |        24.5 |        19.8 |         6.2 |        25.2 |        22.8
+      -3..0 |        13.9 |        17.2 |        15.2 |         5.1 |        17.6 |        17.1
+       0..3 |        12.9 |        10.6 |         9.0 |         1.6 |        10.3 |        10.3
+        > 3 |         0.0 |         0.0 |         0.0 |         0.0 |         0.0 |         0.0
+
+--- Boundary Error Proximity Analysis (all 30 seeds pooled, Zero Guardband, Delta=10) ---
+Persistence Optimistic Outages Count: 14976
+  Mean Overshoot Distance            : 1.466 dB | Median: 1.178 dB
+  Outages with Overshoot <= 0.5 dB   : 24.02%
+  Outages with Overshoot <= 1.0 dB   : 44.03%
+
+GRU Optimistic Outages Count: 17995
+  Mean Overshoot Distance            : 1.560 dB | Median: 1.230 dB
+  Outages with Overshoot <= 0.5 dB   : 23.39%
+  Outages with Overshoot <= 1.0 dB   : 42.66%
+
+==================================================
+EXP 6: CLOSED-LOOP AMC, MATCHED OPERATING POINTS & BIAS ANALYSIS (Delta=20, Longer Horizon)
+==================================================
+Unipolar IM/DD M-PAM thresholds for BER<=1e-3 (electrical SNR, dB): M=2: 9.80, M=4: 19.10, M=8: 26.23, M=16: 32.64 | mean SNR gamma_bar = 30.0 dB
+Equivalent irradiance thresholds I_th = 10^((th-gamma_bar)/20): M=2: 0.098, M=4: 0.285, M=8: 0.648, M=16: 1.356
+
+Same-run forecasting RMSE (predictions that drive the AMC decisions, Delta=20, mean +/- SD over 30 seeds):
+  Persistence : 0.3630 +/- 0.0332
+  GRU         : 0.3401 +/- 0.0323 | paired p vs Persistence = 0.0000
+  GRU-log     : 0.3397 +/- 0.0335 | paired p vs Persistence = 0.0000
+  GRU-Q20     : 0.4354 +/- 0.0416 | paired p vs Persistence = 0.0000
+  AR(16)      : 0.3380 +/- 0.0300 | paired p vs Persistence = 0.0000
+  Oracle-CM   : 0.3360 +/- 0.0300 | paired p vs Persistence = 0.0000
+
+Negative raw GRU predictions (clipped to 0 before SNR/AMC): 0 of 112380 (0.0000%)
+
+Guardband = 0.0 dB (30-Seed Deterministic), mean +/- SD:
+  Persistence  eff 2.280 +/- 0.106 | outage  18.30% +/- 1.29%
+  GRU          eff 2.280 +/- 0.138 | outage  22.39% +/- 3.39% | p(eff)=0.9659 p(out)=0.0000
+  GRU-log      eff 2.346 +/- 0.125 | outage  18.14% +/- 2.51% | p(eff)=0.0000 p(out)=0.6419
+  GRU-Q20      eff 2.384 +/- 0.104 | outage   5.79% +/- 1.85% | p(eff)=0.0000 p(out)=0.0000
+  AR(16)       eff 2.279 +/- 0.136 | outage  22.84% +/- 3.16% | p(eff)=0.8633 p(out)=0.0000
+  Oracle-CM    eff 2.287 +/- 0.131 | outage  21.97% +/- 2.62% | p(eff)=0.3254 p(out)=0.0000
+
+Guardband = 1.5 dB (30-Seed Deterministic), mean +/- SD:
+  Persistence  eff 2.365 +/- 0.103 | outage   9.67% +/- 0.96%
+  GRU          eff 2.409 +/- 0.115 | outage  11.77% +/- 2.62% | p(eff)=0.0000 p(out)=0.0000
+  GRU-log      eff 2.417 +/- 0.111 | outage   9.28% +/- 1.90% | p(eff)=0.0000 p(out)=0.1660
+  GRU-Q20      eff 2.265 +/- 0.098 | outage   2.37% +/- 1.00% | p(eff)=0.0000 p(out)=0.0000
+  AR(16)       eff 2.414 +/- 0.118 | outage  11.94% +/- 2.34% | p(eff)=0.0000 p(out)=0.0000
+  Oracle-CM    eff 2.415 +/- 0.117 | outage  11.44% +/- 1.80% | p(eff)=0.0000 p(out)=0.0000
+
+--- Matched-operating-point analysis (Delta=20; guardband swept in 0.1 dB steps; per-seed linear interpolation) ---
+(a) Outage at the SAME spectral efficiency as Persistence run at guardband g_ref (conservative branch g >= efficiency-maximising g; mean over seeds; paired p vs Persistence):
+  g_ref=2.0 dB: eff=2.362 | Pers out=  7.57% | GRU   5.02% (p=0.000, n=27) | GRU-log   4.49% (p=0.000, n=30) | GRU-Q20   4.56% (p=0.000, n=30) | AR(16)   4.86% (p=0.000, n=29) | Oracle-CM   4.26% (p=0.000, n=30)
+  g_ref=3.0 dB: eff=2.318 | Pers out=  4.42% | GRU   3.53% (p=0.044, n=19) | GRU-log   3.19% (p=0.000, n=29) | GRU-Q20   3.19% (p=0.000, n=30) | AR(16)   3.83% (p=0.227, n=21) | Oracle-CM   3.19% (p=0.000, n=22)
+(b) Spectral efficiency of each forecaster at the SAME outage as Persistence at guardband g_ref:
+  g_ref=0.0 dB: out= 18.30% | Pers eff=2.280 | GRU 2.341 (p=0.000, n=30) | GRU-log 2.341 (p=0.000, n=30) | GRU-Q20 2.324 (p=0.000, n=28) | AR(16) 2.347 (p=0.000, n=30) | Oracle-CM 2.344 (p=0.000, n=30)
+  g_ref=1.0 dB: out= 12.21% | Pers eff=2.351 | GRU 2.405 (p=0.000, n=30) | GRU-log 2.408 (p=0.000, n=30) | GRU-Q20 2.402 (p=0.000, n=30) | AR(16) 2.408 (p=0.000, n=30) | Oracle-CM 2.409 (p=0.000, n=30)
+  g_ref=1.5 dB: out=  9.67% | Pers eff=2.365 | GRU 2.415 (p=0.000, n=30) | GRU-log 2.417 (p=0.000, n=30) | GRU-Q20 2.411 (p=0.000, n=30) | AR(16) 2.415 (p=0.000, n=30) | Oracle-CM 2.419 (p=0.000, n=30)
+  g_ref=2.0 dB: out=  7.57% | Pers eff=2.362 | GRU 2.407 (p=0.000, n=30) | GRU-log 2.411 (p=0.000, n=30) | GRU-Q20 2.408 (p=0.000, n=30) | AR(16) 2.413 (p=0.000, n=29) | Oracle-CM 2.413 (p=0.000, n=30)
+  g_ref=3.0 dB: out=  4.42% | Pers eff=2.318 | GRU 2.382 (p=0.000, n=26) | GRU-log 2.362 (p=0.000, n=30) | GRU-Q20 2.359 (p=0.000, n=30) | AR(16) 2.380 (p=0.000, n=26) | Oracle-CM 2.366 (p=0.000, n=30)
+(c) Forecaster-specific guardband: smallest guardband meeting a target outage, and the resulting efficiency:
+  target outage <= 10.0%: | Persistence: g=1.43 dB, eff=2.364 | GRU: g=1.84 dB, eff=2.415 (p=0.000, n=30) | GRU-log: g=1.33 dB, eff=2.418 (p=0.000, n=30) | GRU-Q20: g=-1.08 dB, eff=2.413 (p=0.000, n=30) | AR(16): g=1.88 dB, eff=2.416 (p=0.000, n=30) | Oracle-CM: g=1.77 dB, eff=2.420 (p=0.000, n=30)
+  target outage <=  5.0%: | Persistence: g=2.75 dB, eff=2.337 | GRU: g=2.94 dB, eff=2.403 (p=0.000, n=25) | GRU-log: g=2.64 dB, eff=2.376 (p=0.000, n=30) | GRU-Q20: g=0.24 dB, eff=2.370 (p=0.000, n=30) | AR(16): g=2.98 dB, eff=2.405 (p=0.000, n=25) | Oracle-CM: g=3.06 dB, eff=2.378 (p=0.000, n=30)
+  target outage <=  2.0%: | Persistence: g=3.73 dB, eff=2.359 | GRU: g=3.56 dB, eff=2.456 (p=0.012, n=5) | GRU-log: g=3.56 dB, eff=2.354 (p=0.002, n=13) | GRU-Q20: g=1.65 dB, eff=2.254 (p=0.077, n=29) | AR(16): g=3.70 dB, eff=2.461 (p=0.003, n=5) | Oracle-CM: g=3.73 dB, eff=2.425 (p=0.007, n=6)
+
+--- Conditional forecast bias (pooled over 30 seeds, Delta=20); bias = 10log10(pred/true) in dB; P(over) = P(pred > true) ---
+  [conditioned on TRUE future irradiance I(t+Delta)]
+   bin (dB)  share% | Persistence |         GRU |     GRU-log |     GRU-Q20 |      AR(16) |   Oracle-CM
+       < -9    0.1 |  +1.29/ 71% |  +5.73/100% |  +4.14/100% |  +3.47/100% |  +6.09/100% |  +4.99/100%
+     -9..-6    1.2 |  +1.59/ 82% |  +3.73/100% |  +3.03/ 99% |  +1.94/ 96% |  +3.95/100% |  +3.15/100%
+     -6..-3   13.0 |  +0.86/ 71% |  +2.03/ 97% |  +1.63/ 91% |  +0.40/ 63% |  +2.12/ 99% |  +1.82/ 93%
+      -3..0   45.1 |  +0.19/ 56% |  +0.62/ 71% |  +0.38/ 63% |  -0.86/ 24% |  +0.64/ 72% |  +0.60/ 70%
+       0..3   36.7 |  -0.45/ 38% |  -0.57/ 30% |  -0.76/ 24% |  -1.94/  5% |  -0.57/ 30% |  -0.55/ 30%
+        > 3    3.9 |  -1.14/ 19% |  -1.79/  3% |  -1.95/  2% |  -3.03/  0% |  -1.66/  6% |  -1.71/  3%
+   (cell = mean dB bias / P(over-prediction))
+
+  [conditioned on CURRENT irradiance I(t)]
+   bin (dB)  share% | Persistence |         GRU |     GRU-log |     GRU-Q20 |      AR(16) |   Oracle-CM
+       < -9    0.1 |  -1.87/ 21% |  +3.45/ 85% |  +1.53/ 69% |  +1.08/ 62% |  +3.88/ 94% |  +2.67/ 77%
+     -9..-6    1.2 |  -1.53/ 19% |  +1.42/ 76% |  +0.44/ 57% |  -0.50/ 39% |  +1.73/ 81% |  +0.49/ 58%
+     -6..-3   13.0 |  -0.85/ 29% |  +0.63/ 64% |  +0.15/ 52% |  -1.08/ 25% |  +0.75/ 67% |  +0.33/ 57%
+      -3..0   45.1 |  -0.17/ 45% |  +0.29/ 56% |  +0.07/ 50% |  -1.20/ 21% |  +0.29/ 57% |  +0.30/ 57%
+       0..3   36.7 |  +0.46/ 62% |  +0.22/ 55% |  +0.04/ 49% |  -1.12/ 21% |  +0.20/ 54% |  +0.24/ 55%
+        > 3    3.9 |  +1.14/ 81% |  +0.17/ 55% |  +0.02/ 51% |  -1.01/ 23% |  +0.41/ 61% |  +0.30/ 58%
+   (cell = mean dB bias / P(over-prediction))
+
+Dispersion of forecasts relative to the truth, std(pred)/std(true): Persistence: 1.000, GRU: 0.706, GRU-log: 0.697, GRU-Q20: 0.556, AR(16): 0.725, Oracle-CM: 0.735
+Zero-guardband outage rate (%) by true-irradiance bin (pooled):
+   bin (dB) | Persistence |         GRU |     GRU-log |     GRU-Q20 |      AR(16) |   Oracle-CM
+       < -9 |        65.1 |        96.0 |        83.3 |        67.5 |       100.0 |        85.7
+     -9..-6 |        57.0 |        99.7 |        91.5 |        72.1 |       100.0 |        90.3
+     -6..-3 |        26.7 |        49.9 |        39.2 |        12.4 |        52.2 |        47.8
+      -3..0 |        19.6 |        24.1 |        20.0 |         6.4 |        24.7 |        23.9
+       0..3 |        14.2 |        10.1 |         7.6 |         0.9 |         9.8 |        10.3
+        > 3 |         0.0 |         0.0 |         0.0 |         0.0 |         0.0 |         0.0
+
+--- Boundary Error Proximity Analysis (all 30 seeds pooled, Zero Guardband, Delta=20) ---
+Persistence Optimistic Outages Count: 20498
+  Mean Overshoot Distance            : 1.899 dB | Median: 1.546 dB
+  Outages with Overshoot <= 0.5 dB   : 18.70%
+  Outages with Overshoot <= 1.0 dB   : 34.54%
+
+GRU Optimistic Outages Count: 25165
+  Mean Overshoot Distance            : 1.944 dB | Median: 1.541 dB
+  Outages with Overshoot <= 0.5 dB   : 18.93%
+  Outages with Overshoot <= 1.0 dB   : 35.02%
+
+==================================================
+EXP 9: PHYSICAL TIME SCALE (ASSUMED SAMPLING INTERVAL Ts = 0.100 ms)
+==================================================
+Latent AR(1): rho=0.985 -> 1/e correlation time = 66.2 samples = 6.62 ms
+Irradiance ACF falls below 1/e at lag 64 samples = 6.40 ms
+Fresnel scale sqrt(lambda L) = 3.94 cm -> frozen-flow correlation time ~ 7.9 ms at 5 m/s transverse wind; Ts implied by rho at 5 m/s = 0.119 ms
+Horizon -> time: Delta=1: 0.1 ms (latent corr 0.985, irradiance ACF 0.984), Delta=5: 0.5 ms (latent corr 0.927, irradiance ACF 0.923), Delta=10: 1.0 ms (latent corr 0.860, irradiance ACF 0.852), Delta=20: 2.0 ms (latent corr 0.739, irradiance ACF 0.728), Delta=50: 5.0 ms (latent corr 0.470, irradiance ACF 0.455)
+Round-trip propagation delay for L=1 km: 6.7 us (negligible vs. Delta*Ts)
+
+==================================================
+EXP 7: HARDWARE INFERENCE LATENCY BENCHMARKING
+==================================================
+Single-Sample Mean Inference Latency : 0.158 ms
+99th Percentile Inference Latency    : 0.211 ms
+
+Figures 1-8 saved (PNG + SVG) in the working directory.
+Numerical results saved to results_revision.json
