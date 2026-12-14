@@ -23,3 +23,4 @@ python FSO_AMC_full_experiment_with_figures.py
 Requires numpy, scipy, torch, matplotlib; full run ≈ 45 min on 2 CPUs.
 Note:
 FSO_QUICK=1
+ "Results reproduced on a second machine; only the wall-clock latency benchmark differs".
